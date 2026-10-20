@@ -362,7 +362,7 @@ int main() {
                 std::string exit_choice;
                 std::cout << "==================Chess Piece========================\n";
                 std::cout << "Pawn: Only Moves forward once, but you can move twice from your original spot. You cannot attack forward but can attack diagonal if the enemy is one sqaure close to the pawn.\n";
-                std::cout << "*Once the pawn goes to the other side of the board it will be promoted to any of the chess piece that have been remove from the game.\n"
+                std::cout << "*Once the pawn goes to the other side of the board it will be promoted to any of the chess piece that have been remove from the game.\n";
                 std::cout << "Knight: Can only make an L shape and the only unit that can go pass over other units if they are in front of them.\n";
                 std::cout << "*Fun Fact: S is Knight and is also called Springer in German. So keep that in mind.\n";
                 std::cout << "Bishop: Can only go diagonal from left diagonal and right diagonally(up and down diagonal)\n";
@@ -397,7 +397,7 @@ int main() {
                 std::cout << "*Recommed Check the Option: \n";
                 std::cout << "You can change the time (since there is no timer as default).\n";
                 std::cout << "You can change the game settings, to find what is comfortable for you to play.\n";
-                std::cout << "You can even change the boards color.\n"
+                std::cout << "You can even change the boards color.\n";
                 std::cout << "=========================================\n";
                 std::cout << "Exit press 0.\n";
                 std::cin >> x;
