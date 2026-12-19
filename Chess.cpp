@@ -135,6 +135,7 @@ void Chess::placeChess_Piece(Chess_Piece* chess_piece, int playerNumber) {
         }
     }
     chess_piecePositions[chess_piece] = {{x, y}, playerNumber};
+    chess_piece->setCoordinate(std::string(1, 'A' + y) + std::string(1, '8' - x)); //for cpu
 }
 
 bool Chess::moveChess_Piece(Chess_Piece* chess_piece, const std::string& direction, int playerNumber) {
@@ -227,6 +228,7 @@ bool Chess::moveChess_Piece(Chess_Piece* chess_piece, const std::string& directi
 
         pos.first = newX;
         pos.second = newY;
+        chess_piece->setCoordinate(std::string(1, 'A' + newY) + std::string(1, '8' - newX)); //for cpu
         return true;
     }
     return false;

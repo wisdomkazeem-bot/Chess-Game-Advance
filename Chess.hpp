@@ -21,6 +21,7 @@ class Chess{
 
     public:
         int current_move_steps = 1;
+        bool isCpu = false;
         Chess();
         ~Chess();
         void displayMap(std::string whiteSquareColor, std::string blackSquareColor) const; 

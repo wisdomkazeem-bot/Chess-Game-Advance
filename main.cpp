@@ -7,27 +7,31 @@
 #include "Bishop.hpp"
 #include "King.hpp"
 #include "Queen.hpp"
+#include "FSM.hpp"
 #include <vector>
 #include <iostream>
 #include <string>
 #include <stdexcept>
 #include <ctime>
 #include <cmath>
-#include <thread>//thread and chrono are use for timer
+#include <thread>// thread and chrono are use for timer
 #include <chrono>
 #include <new>// Restarts a new match
+#include <ios>// for cpu
 
 //Wisdom Kazeem
 //Ontario Tech University
 //Started: September 20th, 2026
 
-//CPU: Unlock patterns
 //Let it to show a countdown going down using \r.
 int main() {
+    std::srand(time(0));
     Chess chess;
     int numberOfPlayers = 2;
     std::vector<Player> players;
+    FSM cpuAI;
     
+
     //Default Colors
     std::string dynamicWhite = "\033[33m";
     std::string dynamicBlack = "\033[38;2;222;184;135m";
@@ -65,6 +69,9 @@ int main() {
         for (int i = 0; i < 2; i++) { Bishop* b = new Bishop(); players[1].addChess_Piece(b); chess.placeChess_Piece(b, p2); }
         King* k2 = new King(); players[1].addChess_Piece(k2); chess.placeChess_Piece(k2, p2);
         Queen* q2 = new Queen(); players[1].addChess_Piece(q2); chess.placeChess_Piece(q2, p2);
+    
+        //Re-link cpuAI to a new chess board
+        cpuAI = FSM(&chess, &players[1], 2);     
     };
     setupGame();
 
@@ -74,6 +81,7 @@ int main() {
     bool to_case = false;
     bool isTimer = false;
     bool isRandom = false;
+    bool isSolo = false;
 
     do{
         //Title Logo Reference by Gemini
@@ -90,7 +98,7 @@ int main() {
         std::cout << "               ██╔══██║██║  ██║╚██╗ ██╔╝██╔══██║██║╚██╗██║██║     ██╔══╝        \n";
         std::cout << "               ██║  ██║██████╔╝ ╚████╔╝ ██║  ██║██║ ╚████║╚██████╗███████╗      \n";
         std::cout << "               ╚═╝  ╚═╝╚═════╝   ╚═══╝  ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝      \n\n";
-        std::cout << "2 Player Chess Game (1):\n";
+        std::cout << "Chess Game (1):\n";
         std::cout << "Chess Pieces Description (2):\n";
         std::cout << "Chess Game Instruction (3):\n";
         std::cout << "Options (4):\n";
@@ -114,6 +122,31 @@ int main() {
         switch (choice){
             case 1: {
                 // Main game loop
+                try {
+                    int modeChoice;
+                    std::cout << "Choose A Path:\n";
+                    std::cout << "Solo(1) or Duel(2): "; 
+                    if (!(std::cin >> modeChoice)) {
+                        std::cin.clear();
+                        std::cin.ignore();
+                        throw std::runtime_error("Invalid input! Please enter 1 or 2.\n");
+                    }
+                    
+                    if (modeChoice < 1 || modeChoice > 2) {
+                        throw std::runtime_error("Invalid number of players. Please enter 1 for Solo or 2 for Duel.\n");
+                    }
+                
+                    if (modeChoice == 1){
+                        isSolo = true;
+                    } else if (modeChoice == 2){
+                        isSolo = false;
+                    }
+                } catch(const std::runtime_error& e){
+                    std::cerr << e.what() << endl;
+                    restarting = true;
+                    break;
+                }
+
                 int turnCount = 0;
                 char userChoice = 'n'; // Default choice to start the game
                 int player1Clock = time;
@@ -153,7 +186,7 @@ int main() {
                         //currentPlayer.printInventory();
             
                         //int research_cost = 10;
-            
+        
                         // std::string decision;
                         // std::cout << "Do you want to research? (y/n): ";
                         // std::cin >> decision;
@@ -181,83 +214,88 @@ int main() {
                         // } else {
                         //     std::cout << "Skipping research.\n";
                         // }
-            
-                        const std::vector<Chess_Piece*> playerChess_Piece = currentPlayer.getChess_Pieces();
-                        std::cout << "Avalilable Piece to Moves:\n";
-                        for (size_t i = 0; i < playerChess_Piece.size(); i++){
-                            if (playerChess_Piece[i] != nullptr) {
-                                std::cout << i << ": " << playerChess_Piece[i]->getSymbol() << "  ";
-                                if ((i + 1) % 4 == 0) std::cout << "\n";
-                            }
-                        }
 
-                        int selection;
-                        std::cout << "\n\nEnter the number of the piece you want to move: ";
+                        if (isSolo && playerNumber == 2){
+                            std::cout.setstate(std::ios_base::failbit); //slience the cpu message
+                            cpuAI.update();
+                            std::cout.clear();
+                        } else {
+                            const std::vector<Chess_Piece*> playerChess_Piece = currentPlayer.getChess_Pieces();
+                            std::cout << "Avalilable Piece to Moves:\n";
+                            for (size_t i = 0; i < playerChess_Piece.size(); i++){
+                                if (playerChess_Piece[i] != nullptr) {
+                                    std::cout << i << ": " << playerChess_Piece[i]->getSymbol() << "  ";
+                                    if ((i + 1) % 4 == 0) std::cout << "\n";
+                                }
+                            }
+
+                            int selection;
+                            std::cout << "\n\nEnter the number of the piece you want to move: ";
                         
-                        //Reference from Gemini for this if statement
-                        if (!(std::cin >> selection)) {
-                            std::cin.clear();
-                            std::cin.ignore();
-                            try {
-                                throw std::runtime_error("Invalid selection! Please enter a number instead of letters. Next Players.\n");
-                            } catch (const std::runtime_error& e) {
-                                std::cerr << "ERROR - " << e.what() << std::endl;
+                            //Reference from Gemini for this if statement
+                            if (!(std::cin >> selection)) {
+                                std::cin.clear();
+                                std::cin.ignore();
+                                try {
+                                    throw std::runtime_error("Invalid selection! Please enter a number instead of letters. Next Players.\n");
+                                } catch (const std::runtime_error& e) {
+                                    std::cerr << "ERROR - " << e.what() << std::endl;
+                                }
+                                continue;
                             }
-                            continue;
-                        }
     
-                        if (selection >= 0 && selection < static_cast<int>(playerChess_Piece.size())) {
-                            std::string symbol = playerChess_Piece[selection]->getSymbol();
+                            if (selection >= 0 && selection < static_cast<int>(playerChess_Piece.size())) {
+                                std::string symbol = playerChess_Piece[selection]->getSymbol();
 
-                            //Reference by Gemini for steps
-                            int steps;
-                            if (chess.getMovementOption() == 1){
-                                if (symbol == "R" || symbol == "Q" || symbol == "B"){
-                                    std::cout << "How Many Steps: ";
-                                    std::cin >> steps;
-                                    std::cin.ignore();
-                                    chess.current_move_steps = steps;
-                                } else if (symbol == "P"){
-                                    //Reference by Gemini
-                                    std::string pawnKey = std::to_string(playerNumber) + "_" + std::to_string(selection);
-                                    static std::vector<std::string> chosenPawnsLog;
-                                    
-                                    if (newMatch) {
-                                        chosenPawnsLog.clear();
-                                        newMatch = false;
-                                    }
-
-                                    bool hasMovedBefore = false;
-                                    for (const auto& log : chosenPawnsLog) {
-                                        if (log == pawnKey) {
-                                            hasMovedBefore = true;
-                                            break;
-                                        }
-                                    }
-
-                                    if (!hasMovedBefore){
-                                        std::cout << "How Many Steps (1 or 2): ";
+                                //Reference by Gemini for steps
+                                int steps;
+                                if (chess.getMovementOption() == 1){
+                                    if (symbol == "R" || symbol == "Q" || symbol == "B"){
+                                        std::cout << "How Many Steps: ";
                                         std::cin >> steps;
                                         std::cin.ignore();
-                                        if (steps == 2) {
-                                            chess.current_move_steps = 2;
-                                        } else {
-                                            chess.current_move_steps = 1;
+                                        chess.current_move_steps = steps;
+                                    } else if (symbol == "P"){
+                                        //Reference by Gemini
+                                        std::string pawnKey = std::to_string(playerNumber) + "_" + std::to_string(selection);
+                                        static std::vector<std::string> chosenPawnsLog;
+                                    
+                                        if (newMatch) {
+                                            chosenPawnsLog.clear();
+                                            newMatch = false;
                                         }
-                                    }
+
+                                        bool hasMovedBefore = false;
+                                        for (const auto& log : chosenPawnsLog) {
+                                            if (log == pawnKey) {
+                                                hasMovedBefore = true;
+                                                break;
+                                            }
+                                        }
+
+                                        if (!hasMovedBefore){
+                                            std::cout << "How Many Steps (1 or 2): ";
+                                            std::cin >> steps;
+                                            std::cin.ignore();
+                                            if (steps == 2) {
+                                                chess.current_move_steps = 2;
+                                            } else {
+                                                chess.current_move_steps = 1;
+                                            }
+                                        }
                                     
 
-                                    chosenPawnsLog.push_back(pawnKey);
+                                        chosenPawnsLog.push_back(pawnKey);
+                                    } else {
+                                        chess.current_move_steps = 1;
+                                    }
                                 } else {
                                     chess.current_move_steps = 1;
                                 }
-                            } else {
-                                chess.current_move_steps = 1;
+                                //If statement between the player and CPU.
+                                playerChess_Piece[selection]->action(playerNumber, chess);
                             }
-
-                            playerChess_Piece[selection]->action(playerNumber, chess);
                         }
-
                         // if (turnCount % 3 == 0) {
                         //     Scout* newScout = world.spawnBarrack(playerNumber);
                         //     if (newScout != nullptr) {
